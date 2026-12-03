@@ -4,7 +4,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
-import { Spinner } from '@/components/ui/Spinner';
+import { Button } from '@/components/ui/Button';
+import { Field, Input } from '@/components/ui/Field';
 import { authApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { toast } from '@/store/toastStore';
@@ -55,64 +56,66 @@ export function ChangeMyPasswordModal({ open, onClose }: { open: boolean; onClos
   return (
     <Drawer open={open} onClose={handleClose} title={t('changePasswordForm.title')}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label className="label">{t('changePasswordForm.currentPassword')}</label>
-          <div className="relative">
-            <input
-              type={showCurrent ? 'text' : 'password'}
-              autoComplete="current-password"
-              className="input pr-10"
-              {...register('currentPassword', { required: t('common.requiredField') })}
-            />
-            <button
-              type="button"
-              onClick={() => setShowCurrent((v) => !v)}
-              aria-label={showCurrent ? t('auth.hidePassword') : t('auth.showPassword')}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
-            >
-              {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.currentPassword && <p className="mt-1 text-xs text-red-600">{errors.currentPassword.message}</p>}
-        </div>
+        <Field label={t('changePasswordForm.currentPassword')} error={errors.currentPassword?.message}>
+          {(c) => (
+            <div className="relative">
+              <Input
+                type={showCurrent ? 'text' : 'password'}
+                autoComplete="current-password"
+                className="pr-10"
+                {...c}
+                {...register('currentPassword', { required: t('common.requiredField') })}
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent((v) => !v)}
+                aria-label={showCurrent ? t('auth.hidePassword') : t('auth.showPassword')}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              >
+                {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          )}
+        </Field>
 
-        <div>
-          <label className="label">{t('changePasswordForm.newPassword')}</label>
-          <div className="relative">
-            <input
+        <Field label={t('changePasswordForm.newPassword')} error={errors.newPassword?.message}>
+          {(c) => (
+            <div className="relative">
+              <Input
+                type={showNew ? 'text' : 'password'}
+                autoComplete="new-password"
+                className="pr-10"
+                {...c}
+                {...register('newPassword', {
+                  required: t('common.requiredField'),
+                  minLength: { value: 5, message: t('changePasswordForm.minLength') },
+                })}
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew((v) => !v)}
+                aria-label={showNew ? t('auth.hidePassword') : t('auth.showPassword')}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              >
+                {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          )}
+        </Field>
+
+        <Field label={t('changePasswordForm.confirmPassword')} error={errors.confirmPassword?.message}>
+          {(c) => (
+            <Input
               type={showNew ? 'text' : 'password'}
               autoComplete="new-password"
-              className="input pr-10"
-              {...register('newPassword', {
+              {...c}
+              {...register('confirmPassword', {
                 required: t('common.requiredField'),
-                minLength: { value: 5, message: t('changePasswordForm.minLength') },
+                validate: (value) => value === newPassword || t('changePasswordForm.mismatch'),
               })}
             />
-            <button
-              type="button"
-              onClick={() => setShowNew((v) => !v)}
-              aria-label={showNew ? t('auth.hidePassword') : t('auth.showPassword')}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
-            >
-              {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.newPassword && <p className="mt-1 text-xs text-red-600">{errors.newPassword.message}</p>}
-        </div>
-
-        <div>
-          <label className="label">{t('changePasswordForm.confirmPassword')}</label>
-          <input
-            type={showNew ? 'text' : 'password'}
-            autoComplete="new-password"
-            className="input"
-            {...register('confirmPassword', {
-              required: t('common.requiredField'),
-              validate: (value) => value === newPassword || t('changePasswordForm.mismatch'),
-            })}
-          />
-          {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
-        </div>
+          )}
+        </Field>
 
         <p className="text-xs text-slate-500">
           {t('changePasswordForm.hint')}
@@ -120,11 +123,9 @@ export function ChangeMyPasswordModal({ open, onClose }: { open: boolean; onClos
 
         {error && <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-        <button type="submit" disabled={isSubmitting || change.isPending} className="btn-primary w-full">
-          {(isSubmitting || change.isPending) && <Spinner className="text-white" />}
-          <KeyRound size={16} />
+        <Button type="submit" fullWidth loading={isSubmitting || change.isPending} icon={<KeyRound size={16} />}>
           {t('changePasswordForm.submit')}
-        </button>
+        </Button>
       </form>
     </Drawer>
   );

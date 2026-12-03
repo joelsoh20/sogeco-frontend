@@ -4,7 +4,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
-import { Spinner } from '@/components/ui/Spinner';
+import { Button } from '@/components/ui/Button';
+import { Field, Input } from '@/components/ui/Field';
 import { adminApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { toast } from '@/store/toastStore';
@@ -57,43 +58,44 @@ export function SetUserPasswordModal({ user, onClose }: SetUserPasswordModalProp
   return (
     <Drawer open={!!user} onClose={handleClose} title={t('setPasswordForm.title')} subtitle={user?.fullName}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label className="label">{t('changePasswordForm.newPassword')}</label>
-          <div className="relative">
-            <input
+        <Field label={t('changePasswordForm.newPassword')} error={errors.newPassword?.message}>
+          {(c) => (
+            <div className="relative">
+              <Input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                className="pr-10"
+                {...c}
+                {...register('newPassword', {
+                  required: t('common.requiredField'),
+                  minLength: { value: 5, message: t('changePasswordForm.minLength') },
+                })}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          )}
+        </Field>
+
+        <Field label={t('changePasswordForm.confirmPassword')} error={errors.confirmPassword?.message}>
+          {(c) => (
+            <Input
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              className="input pr-10"
-              {...register('newPassword', {
+              {...c}
+              {...register('confirmPassword', {
                 required: t('common.requiredField'),
-                minLength: { value: 5, message: t('changePasswordForm.minLength') },
+                validate: (value) => value === newPassword || t('changePasswordForm.mismatch'),
               })}
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.newPassword && <p className="mt-1 text-xs text-red-600">{errors.newPassword.message}</p>}
-        </div>
-
-        <div>
-          <label className="label">{t('changePasswordForm.confirmPassword')}</label>
-          <input
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            className="input"
-            {...register('confirmPassword', {
-              required: t('common.requiredField'),
-              validate: (value) => value === newPassword || t('changePasswordForm.mismatch'),
-            })}
-          />
-          {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
-        </div>
+          )}
+        </Field>
 
         <p className="text-xs text-slate-500">
           {t('setPasswordForm.hint', { name: user?.firstName ?? '' })}
@@ -101,11 +103,9 @@ export function SetUserPasswordModal({ user, onClose }: SetUserPasswordModalProp
 
         {error && <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-        <button type="submit" disabled={isSubmitting || setPassword.isPending} className="btn-primary w-full">
-          {(isSubmitting || setPassword.isPending) && <Spinner className="text-white" />}
-          <KeyRound size={16} />
+        <Button type="submit" fullWidth loading={isSubmitting || setPassword.isPending} icon={<KeyRound size={16} />}>
           {t('setPasswordForm.submit')}
-        </button>
+        </Button>
       </form>
     </Drawer>
   );

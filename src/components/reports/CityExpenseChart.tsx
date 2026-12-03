@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatFcfa, formatFcfaCompact } from '@/lib/utils';
 import type { CityExpenseSummary } from '@/types/compliance';
+import { AXIS_TICK, GRID_STROKE, SERIES_PALETTE } from '@/lib/chartColors';
 
 const MONTH_LABELS_FR = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 const MONTH_LABELS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Meme palette que les autres graphiques Rapports, etendue pour plusieurs villes. */
-const PALETTE = ['#1E5EFF', '#D97706', '#16A34A', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#65A30D'];
 
 /** Charges mensuelles cumulees par ville d'affectation des camions, une serie par ville. */
 export function CityExpenseChart({ cities }: { cities: CityExpenseSummary[] }) {
@@ -28,9 +28,9 @@ export function CityExpenseChart({ cities }: { cities: CityExpenseSummary[] }) {
   return (
     <ResponsiveContainer width="100%" height={300}>
       <LineChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8EF" />
-        <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
-        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => formatFcfaCompact(v)} />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID_STROKE} />
+        <XAxis dataKey="month" tick={AXIS_TICK} />
+        <YAxis tick={AXIS_TICK} tickFormatter={(v) => formatFcfaCompact(v)} />
         <Tooltip formatter={(value: number) => formatFcfa(value)} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         {cities.map((c, index) => (
@@ -38,7 +38,7 @@ export function CityExpenseChart({ cities }: { cities: CityExpenseSummary[] }) {
             key={c.cityId}
             type="monotone"
             dataKey={c.cityName}
-            stroke={PALETTE[index % PALETTE.length]}
+            stroke={SERIES_PALETTE[index % SERIES_PALETTE.length]}
             strokeWidth={2}
             dot={{ r: 3 }}
             activeDot={{ r: 5 }}

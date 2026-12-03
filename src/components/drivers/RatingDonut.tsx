@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { CHART } from '@/lib/chartColors';
 
 interface RatingDonutProps {
   distribution: Record<string, number>;
 }
 
 const CLASS_COLORS: Record<string, string> = {
-  EXCELLENT: '#16A34A',
-  BON: '#1E5EFF',
-  MOYEN: '#D97706',
-  FAIBLE: '#DC2626',
+  EXCELLENT: CHART.positive,
+  BON: CHART.accent,
+  MOYEN: CHART.warning,
+  FAIBLE: CHART.negative,
 };
 
 /** Repartition des chauffeurs par classe de notation, en anneau. */
@@ -35,7 +36,7 @@ export function RatingDonut({ distribution }: RatingDonutProps) {
         <PieChart>
           <Pie data={data} dataKey="value" nameKey="label" innerRadius={40} outerRadius={65} paddingAngle={2}>
             {data.map((entry) => (
-              <Cell key={entry.key} fill={CLASS_COLORS[entry.key] ?? '#94A3B8'} />
+              <Cell key={entry.key} fill={CLASS_COLORS[entry.key] ?? CHART.offline} />
             ))}
           </Pie>
           <Tooltip formatter={(value: number, _name, item) => [t('ratingDonut.driverCount', { count: value }), item.payload.label]} />

@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import type { DriverFuelEconomy } from '@/types/driver-performance';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Fuel } from 'lucide-react';
+import { AXIS_TICK, CHART, GRID_STROKE, axisTick } from '@/lib/chartColors';
 
 /** Classement des chauffeurs les plus economes — trie du plus au moins economique par le backend. */
 export function FuelEconomyTop5({ rows }: { rows: DriverFuelEconomy[] }) {
@@ -16,11 +17,11 @@ export function FuelEconomyTop5({ rows }: { rows: DriverFuelEconomy[] }) {
   return (
     <ResponsiveContainer width="100%" height={200}>
       <BarChart data={data} layout="vertical" margin={{ left: 10 }}>
-        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E4E8EF" />
-        <XAxis type="number" tick={{ fontSize: 11, fill: '#64748B' }} />
-        <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#64748B' }} width={70} />
+        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={GRID_STROKE} />
+        <XAxis type="number" tick={AXIS_TICK} />
+        <YAxis type="category" dataKey="name" tick={axisTick(12)} width={70} />
         <Tooltip formatter={(value: number) => [`${value} L/100km`, t('fuelEconomyTop5.consumption')]} />
-        <Bar dataKey="consommation" fill="#16A34A" radius={[0, 4, 4, 0]} barSize={16} />
+        <Bar dataKey="consommation" fill={CHART.positive} radius={[0, 4, 4, 0]} barSize={16} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -20,6 +20,7 @@ import {
 } from '@/lib/replay';
 import { formatNumber } from '@/lib/utils';
 import type { SnappedTrack, TrackHistoryPoint } from '@/types/api';
+import { CHART } from '@/lib/chartColors';
 
 type Mode = 'road' | 'raw';
 
@@ -30,18 +31,18 @@ const FULL_STYLES = {
   ESTIMATED: new Style({ stroke: new Stroke({ color: 'rgba(245, 158, 11, 0.60)', width: 3, lineDash: [8, 8] }) }),
   RAW: new Style({ stroke: new Stroke({ color: 'rgba(100, 116, 139, 0.55)', width: 2, lineDash: [4, 6] }) }),
 };
-const TRAIL_STYLE = new Style({ stroke: new Stroke({ color: '#1d4ed8', width: 5 }) });
+const TRAIL_STYLE = new Style({ stroke: new Stroke({ color: CHART.infoStrong, width: 5 }) });
 
 function dot(color: string, radius: number) {
   return new Style({
-    image: new CircleStyle({ radius, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+    image: new CircleStyle({ radius, fill: new Fill({ color }), stroke: new Stroke({ color: CHART.white, width: 2 }) }),
   });
 }
-const START_STYLE = dot('#10b981', 6);
-const END_STYLE = dot('#ef4444', 6);
-const STOP_STYLE = dot('#f59e0b', 5);
-const MOVING_STYLE = dot('#16a34a', 10);
-const STOPPED_STYLE = dot('#f59e0b', 10);
+const START_STYLE = dot(CHART.success, 6);
+const END_STYLE = dot(CHART.danger, 6);
+const STOP_STYLE = dot(CHART.idle, 5);
+const MOVING_STYLE = dot(CHART.positive, 10);
+const STOPPED_STYLE = dot(CHART.idle, 10);
 
 interface TrackReplayProps {
   track: SnappedTrack;

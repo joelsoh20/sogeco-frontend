@@ -3,6 +3,7 @@ import type Overlay from 'ol/Overlay';
 import { fromLonLat } from 'ol/proj';
 import { useAnimatedLatLng } from '@/hooks/useAnimatedLatLng';
 import type { LivePosition, VehicleStatus } from '@/types/api';
+import { CHART } from '@/lib/chartColors';
 
 /** Silhouette de camion (cabine + benne + roues), plus figurative que l'icone Truck de lucide. */
 function TruckGlyph({ size }: { size: number }) {
@@ -24,11 +25,11 @@ function TruckGlyph({ size }: { size: number }) {
  * reapprendre le systeme a chaque ecran.
  */
 const COLORS: Record<VehicleStatus, string> = {
-  DISPONIBLE: '#16A34A',
-  EN_MISSION: '#1E5EFF',
-  EN_MAINTENANCE: '#6366F1',
-  EN_PANNE: '#DC2626',
-  HORS_SERVICE: '#94A3B8',
+  DISPONIBLE: CHART.positive,
+  EN_MISSION: CHART.accent,
+  EN_MAINTENANCE: CHART.maintenance,
+  EN_PANNE: CHART.negative,
+  HORS_SERVICE: CHART.offline,
 };
 
 interface VehicleIconProps {
@@ -48,7 +49,7 @@ interface VehicleIconProps {
  * ailleurs dans l'appli, applique ici au marqueur.
  */
 function VehicleIcon({ status, offline, heading, approximate }: VehicleIconProps) {
-  const color = offline || approximate ? '#94A3B8' : COLORS[status];
+  const color = offline || approximate ? CHART.offline : COLORS[status];
   const rotation = heading ?? 0;
   // Anneau qui respire derriere l'icone : uniquement pour un camion
   // reellement en mouvement, jamais pour un statut fige ni une position
@@ -146,7 +147,7 @@ export function AnimatedVehicleMarker({ position, offline, onClick, overlay }: A
           marginBottom: 3,
           whiteSpace: 'nowrap',
           background: 'rgba(255,255,255,0.97)',
-          color: '#1E293B',
+          color: CHART.ink,
           fontSize: 8,
           fontWeight: 600,
           letterSpacing: 0.1,

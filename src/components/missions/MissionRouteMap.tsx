@@ -15,6 +15,7 @@ import { fromLonLat, toLonLat } from 'ol/proj';
 import { boundingExtent } from 'ol/extent';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import 'ol/ol.css';
+import { CHART } from '@/lib/chartColors';
 
 export interface RoutePoint {
   lat: number;
@@ -57,18 +58,18 @@ function dotStyle(color: string, radius: number) {
     image: new CircleStyle({
       radius,
       fill: new Fill({ color }),
-      stroke: new Stroke({ color: '#ffffff', width: 2 }),
+      stroke: new Stroke({ color: CHART.white, width: 2 }),
     }),
   });
 }
 
-const ORIGIN_STYLE = dotStyle('#10b981', 8);
-const DESTINATION_STYLE = dotStyle('#ef4444', 8);
-const CITY_STYLE = dotStyle('#94a3b8', 5);
-const QUARTIER_STYLE = dotStyle('#a855f7', 4.5);
-const SITE_STYLE = dotStyle('#6366f1', 5.5);
-const ROUTE_STYLE = new Style({ stroke: new Stroke({ color: '#3b82f6', width: 3 }) });
-const ROUTE_DASHED_STYLE = new Style({ stroke: new Stroke({ color: '#3b82f6', width: 2, lineDash: [6, 6] }) });
+const ORIGIN_STYLE = dotStyle(CHART.success, 8);
+const DESTINATION_STYLE = dotStyle(CHART.danger, 8);
+const CITY_STYLE = dotStyle(CHART.offline, 5);
+const QUARTIER_STYLE = dotStyle(CHART.violet, 4.5);
+const SITE_STYLE = dotStyle(CHART.maintenance, 5.5);
+const ROUTE_STYLE = new Style({ stroke: new Stroke({ color: CHART.info, width: 3 }) });
+const ROUTE_DASHED_STYLE = new Style({ stroke: new Stroke({ color: CHART.info, width: 2, lineDash: [6, 6] }) });
 
 /**
  * Carte de mission a double usage, batie sur OpenLayers (pas d'equivalent

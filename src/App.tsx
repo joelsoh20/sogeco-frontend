@@ -16,6 +16,7 @@ import { MaintenancePage } from '@/pages/MaintenancePage';
 import { CompliancePage } from '@/pages/CompliancePage';
 import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { DesignSystemPage } from '@/pages/DesignSystemPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/rapports" element={<ReportsPage />} />
             <Route path="/alertes" element={<AlertsPage />} />
             <Route path="/parametres" element={<SettingsPage />} />
+            <Route path="/design-system" element={<DesignSystemPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

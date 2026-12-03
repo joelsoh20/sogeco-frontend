@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { LoadingPanel } from '@/components/ui/Spinner';
 import { trackingApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { toLocalDateString } from '@/lib/utils';
 import { TrackReplay } from './TrackReplay';
+import { WeekTrack } from './WeekTrack';
+import { dayBounds } from './dayBounds';
 
 interface TrackHistoryDrawerProps {
   open: boolean;
@@ -15,13 +18,22 @@ interface TrackHistoryDrawerProps {
   registrationNumber: string;
 }
 
-/** Debut et fin du jour choisi, en heure locale, en instants ISO pour le serveur. */
-function dayBounds(day: string): { from: string; to: string } {
+/** Lundi (AAAA-MM-JJ) de la semaine en cours, ou d'une semaine passee (weeksAgo). */
+function mondayOf(weeksAgo: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * weeksAgo);
+  return toLocalDateString(d);
+}
+
+/** Jour (AAAA-MM-JJ) decale de `n` jours (negatif = passe). */
+function addDays(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);
-  return {
-    from: new Date(y, m - 1, d, 0, 0, 0).toISOString(),
-    to: new Date(y, m - 1, d + 1, 0, 0, 0).toISOString(),
-  };
+  return toLocalDateString(new Date(y, m - 1, d + n));
+}
+
+function shortDate(day: string, locale: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 function formatTime(iso: string): string {
@@ -29,13 +41,21 @@ function formatTime(iso: string): string {
 }
 
 /**
- * Historique d'un camion pour une journee, redessine sur les routes (OpenRouteService) a la place des lignes
+ * Historique d'un camion pour une journee ou une semaine entiere. La journee est redessinee sur les routes (OpenRouteService) a la place des lignes
  * droites entre points GPS. Les trous de reception sont traces en pointille orange : le chemin y est estime.
  */
 export function TrackHistoryDrawer({ open, onClose, vehicleId, registrationNumber }: TrackHistoryDrawerProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const today = toLocalDateString(new Date());
   const [day, setDay] = useState(today);
+  // Semaine affichee (son lundi) ; null = vue d'une seule journee.
+  const [week, setWeek] = useState<string | null>(null);
+  // Semaine d'ou l'on a ouvert un jour : permet de revenir a la vue semaine.
+  const [cameFromWeek, setCameFromWeek] = useState<string | null>(null);
+  const openDay = (d: string) => { setCameFromWeek(null); setWeek(null); setDay(d); };
+  const openDayFromWeek = (d: string) => { setCameFromWeek(week); setWeek(null); setDay(d); };
+  const openWeek = (monday: string) => { setCameFromWeek(null); setWeek(monday); };
+  const thisMonday = mondayOf(0);
 
   const track = useQuery({
     queryKey: ['tracking', 'snapped-history', vehicleId, day],
@@ -43,7 +63,7 @@ export function TrackHistoryDrawer({ open, onClose, vehicleId, registrationNumbe
       const { from, to } = dayBounds(day);
       return trackingApi.snappedHistory(vehicleId, from, to);
     },
-    enabled: open,
+    enabled: open && week === null,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -54,7 +74,7 @@ export function TrackHistoryDrawer({ open, onClose, vehicleId, registrationNumbe
       const { from, to } = dayBounds(day);
       return trackingApi.history(vehicleId, from, to);
     },
-    enabled: open,
+    enabled: open && week === null,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -71,22 +91,51 @@ export function TrackHistoryDrawer({ open, onClose, vehicleId, registrationNumbe
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="label">{t('trackHistory.day')}</label>
-            <input type="date" max={today} className="input" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+            <input type="date" max={today} className="input" value={week ? '' : day} onChange={(e) => e.target.value && openDay(e.target.value)} />
           </div>
-          <button type="button" onClick={() => setDay(today)} className="btn-ghost py-1.5 text-xs">{t('trackHistory.today')}</button>
-          <button type="button" onClick={() => setDay(yesterday)} className="btn-ghost py-1.5 text-xs">{t('trackHistory.yesterday')}</button>
+          <button type="button" onClick={() => openDay(yesterday)}
+            className={`btn-ghost py-1.5 text-xs ${!week && day === yesterday ? 'bg-accent/10 text-accent' : ''}`}>
+            {t('trackHistory.yesterday')}
+          </button>
+          {[0, 1].map((weeksAgo) => (
+            <button key={weeksAgo} type="button" onClick={() => openWeek(mondayOf(weeksAgo))}
+              className={`btn-ghost py-1.5 text-xs ${week === mondayOf(weeksAgo) ? 'bg-accent/10 text-accent' : ''}`}>
+              {t(weeksAgo === 0 ? 'trackHistory.thisWeek' : 'trackHistory.lastWeek')}
+            </button>
+          ))}
         </div>
 
-        {track.isLoading && <LoadingPanel />}
-        {track.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(track.error)}</p>}
+        {week && (
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" onClick={() => openWeek(addDays(week, -7))} aria-label={t('trackHistory.prevWeek')}
+              className="btn-ghost p-2"><ChevronLeft size={18} /></button>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              {t('trackHistory.weekRange', { from: shortDate(week, i18n.language), to: shortDate(addDays(week, 6), i18n.language) })}
+            </p>
+            <button type="button" onClick={() => openWeek(addDays(week, 7))} disabled={week >= thisMonday}
+              aria-label={t('trackHistory.nextWeek')} className="btn-ghost p-2 disabled:opacity-30"><ChevronRight size={18} /></button>
+          </div>
+        )}
 
-        {data && data.positionCount === 0 && (
+        {!week && cameFromWeek && (
+          <button type="button" onClick={() => openWeek(cameFromWeek)}
+            className="btn-ghost -ml-2 flex items-center gap-1.5 py-1.5 text-xs">
+            <ArrowLeft size={14} />{t('trackHistory.backToWeek')}
+          </button>
+        )}
+
+        {week && <WeekTrack key={week} vehicleId={vehicleId} monday={week} enabled={open} onOpenDay={openDayFromWeek} />}
+
+        {!week && track.isLoading && <LoadingPanel />}
+        {!week && track.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(track.error)}</p>}
+
+        {!week && data && data.positionCount === 0 && (
           <p className="rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
             {t('trackHistory.noData')}
           </p>
         )}
 
-        {data && data.positionCount > 0 && (
+        {!week && data && data.positionCount > 0 && (
           <>
             <TrackReplay track={data} points={raw.data?.points ?? []} />
 

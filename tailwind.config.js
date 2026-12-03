@@ -22,6 +22,27 @@ export default {
           muted: '#F5F7FA',   // fond d'application
           border: '#E4E8EF',
         },
+        // Tokens semantiques : le sens (reussite, attention, danger, information) plutot que la
+        // teinte. DEFAULT = couleur franche (anneaux, points, graphiques) ; soft = fond pastel du
+        // theme clair ; strong = texte sur ce fond ; light = texte et points en theme sombre.
+        success: { DEFAULT: '#059669', soft: '#ECFDF5', strong: '#047857', light: '#34D399' },
+        warning: { DEFAULT: '#D97706', soft: '#FFFBEB', strong: '#B45309', light: '#FBBF24' },
+        danger:  { DEFAULT: '#DC2626', soft: '#FEF2F2', strong: '#B91C1C', light: '#F87171' },
+        info:    { DEFAULT: '#2563EB', soft: '#EFF6FF', strong: '#1D4ED8', light: '#60A5FA' },
+        // Couleurs des graphiques et des cartes, lues par src/lib/chartColors.ts : les series de
+        // donnees n'ont pas toutes un sens d'etat, d'ou ces teintes categorielles et neutres.
+        chart: {
+          axis: '#64748B',    // texte des axes (slate-500)
+          ink: '#1E293B',     // texte sur fond clair (slate-800)
+          violet: '#7C3AED',
+          cyan: '#0891B2',
+          pink: '#DB2777',
+          lime: '#65A30D',
+          teal: '#0D9488',
+          orange: '#EA580C',
+          bronze: '#A16207',
+          slate: '#64748B',
+        },
         status: {
           moving: '#16A34A',
           idle: '#F59E0B',

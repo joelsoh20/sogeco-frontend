@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { CHART } from '@/lib/chartColors';
 
 interface PerformanceGaugeProps {
   label: string;
@@ -9,10 +10,10 @@ const RADIUS = 30;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function colorFor(score: number): string {
-  if (score >= 85) return '#16A34A';
-  if (score >= 70) return '#1E5EFF';
-  if (score >= 50) return '#D97706';
-  return '#DC2626';
+  if (score >= 85) return CHART.positive;
+  if (score >= 70) return CHART.accent;
+  if (score >= 50) return CHART.warning;
+  return CHART.negative;
 }
 
 /**

@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { COST_CATEGORY_COLORS, COST_CATEGORIES } from './CostCategoryLabels';
 import { formatDate, formatFcfa, formatFcfaCompact } from '@/lib/utils';
 import type { MonthlyFinancialPoint } from '@/types/compliance';
+import { AXIS_TICK, GRID_STROKE } from '@/lib/chartColors';
 
 /** Couts par periode : meme repartition que le donut "Repartition des couts", mais mois par mois. */
 export function MonthlyCostStackedBar({ points }: { points: MonthlyFinancialPoint[] }) {
@@ -22,9 +23,9 @@ export function MonthlyCostStackedBar({ points }: { points: MonthlyFinancialPoin
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8EF" />
-        <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
-        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => formatFcfaCompact(v)} />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID_STROKE} />
+        <XAxis dataKey="month" tick={AXIS_TICK} />
+        <YAxis tick={AXIS_TICK} tickFormatter={(v) => formatFcfaCompact(v)} />
         <Tooltip formatter={(value: number) => formatFcfa(value)} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         {COST_CATEGORIES.map((cat) => (

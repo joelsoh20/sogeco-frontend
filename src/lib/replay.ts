@@ -27,6 +27,16 @@ function meters(a: [number, number], b: [number, number]): number {
   return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
 
+/** Distance parcourue (km) d'apres les releves en mouvement : le bruit GPS a l'arret n'est pas compte. */
+export function distanceKm(points: TrackHistoryPoint[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    if ((points[i].speedKmh ?? 0) <= STOP_SPEED_KMH) continue;
+    total += meters([points[i - 1].latitude, points[i - 1].longitude], [points[i].latitude, points[i].longitude]);
+  }
+  return total / 1000;
+}
+
 /** Trajet sur les routes date : l'heure de chaque point de l'itineraire est interpolee entre les points GPS reels. */
 export function buildRoadTimeline(track: SnappedTrack): TimelinePoint[] {
   const timeline: TimelinePoint[] = [];

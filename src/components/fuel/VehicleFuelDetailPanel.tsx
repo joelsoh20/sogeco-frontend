@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { fuelApi, vehicleApi } from '@/api/endpoints';
 import { cn, formatConsumption, formatDate, formatFcfa, formatKm, formatLiters, formatNumber, fuelLevelColor } from '@/lib/utils';
 import type { FuelStats } from '@/types/api';
+import { AXIS_TICK, CHART, GRID_STROKE, axisTick } from '@/lib/chartColors';
 
 interface VehicleFuelDetailPanelProps {
   vehicleId: number;
@@ -134,11 +135,11 @@ export function VehicleFuelDetailPanel({ vehicleId, breakdown }: VehicleFuelDeta
         ) : (
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={consumptionData} margin={{ left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8EF" />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748B' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID_STROKE} />
+              <XAxis dataKey="date" tick={axisTick(10)} />
+              <YAxis tick={AXIS_TICK} />
               <Tooltip formatter={(value: number) => [`${value} L/100km`, t('fuelEconomyTop5.consumption')]} />
-              <Bar dataKey="consommation" fill="#1E5EFF" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="consommation" fill={CHART.accent} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatFcfa } from '@/lib/utils';
 import type { AgencyProfitability } from '@/types/compliance';
+import { DONUT_PALETTE } from '@/lib/chartColors';
 
-const COLORS = ['#1E5EFF', '#16A34A', '#D97706', '#DC2626', '#7C3AED', '#64748B'];
 
 /** Repartition du benefice par site — meme construction que les autres donuts de l'application. */
 export function AgencyProfitabilityDonut({ agencies }: { agencies: AgencyProfitability[] }) {
@@ -27,7 +27,7 @@ export function AgencyProfitabilityDonut({ agencies }: { agencies: AgencyProfita
         <PieChart>
           <Pie data={data} dataKey="amount" nameKey="label" innerRadius={40} outerRadius={65} paddingAngle={2}>
             {data.map((row, index) => (
-              <Cell key={row.label} fill={COLORS[index % COLORS.length]} />
+              <Cell key={row.label} fill={DONUT_PALETTE[index % DONUT_PALETTE.length]} />
             ))}
           </Pie>
           <Tooltip formatter={(value: number, _name, item) => [formatFcfa(value), item.payload.label]} />
@@ -37,7 +37,7 @@ export function AgencyProfitabilityDonut({ agencies }: { agencies: AgencyProfita
       <ul className="space-y-2 text-sm">
         {data.map((row, index) => (
           <li key={row.label} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: DONUT_PALETTE[index % DONUT_PALETTE.length] }} />
             <span className="truncate text-slate-600 dark:text-slate-400">{row.label}</span>
             <span className="ml-auto shrink-0 tabular font-medium text-slate-800 dark:text-slate-200">
               {formatFcfa(row.amount)} ({row.sharePercent}%)
