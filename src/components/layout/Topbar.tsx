@@ -77,18 +77,25 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
           {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
         </button>
 
-        <button
-          onClick={() => (canReadAlerts ? setAlertsOpen(true) : navigate('/alertes'))}
-          className="relative rounded-lg p-2.5 text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
-          title={t('topbar.alerts')}
+        <div
+          className="relative"
+          onMouseEnter={() => canReadAlerts && setAlertsOpen(true)}
+          onMouseLeave={() => setAlertsOpen(false)}
         >
-          <Bell size={18} />
-          {alertCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
-              {alertCount}
-            </span>
-          )}
-        </button>
+          <button
+            onClick={() => navigate('/alertes')}
+            className="relative rounded-lg p-2.5 text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+            title={t('topbar.alerts')}
+          >
+            <Bell size={18} />
+            {alertCount > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                {alertCount}
+              </span>
+            )}
+          </button>
+          {canReadAlerts && <UnreadAlertsModal open={alertsOpen} />}
+        </div>
 
         <div className="relative">
           <button
@@ -142,7 +149,6 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
         </div>
       </div>
 
-      <UnreadAlertsModal open={alertsOpen} onClose={() => setAlertsOpen(false)} />
       <ChangeMyPasswordModal open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
     </header>
   );

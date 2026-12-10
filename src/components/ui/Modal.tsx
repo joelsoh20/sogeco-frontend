@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
@@ -27,10 +28,11 @@ interface ModalProps {
  * focus revient a l'element d'origine.
  */
 export function Modal({ open, onClose, title, description, children, footer, size = 'sm' }: ModalProps) {
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && <ModalShell onClose={onClose} title={title} description={description} footer={footer} size={size}>{children}</ModalShell>}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -65,7 +67,7 @@ function ModalShell({ onClose, title, description, children, footer, size }: Omi
         animate="visible"
         exit="exit"
         className={cn(
-          'relative flex max-h-[90vh] w-full flex-col rounded-xl bg-white/90 shadow-panel backdrop-blur-xl backdrop-saturate-150 focus:outline-none dark:bg-slate-900/90',
+          'relative mt-[10px] flex max-h-[calc(90vh-10px)] w-full flex-col rounded-xl bg-white/90 shadow-panel backdrop-blur-xl backdrop-saturate-150 focus:outline-none dark:bg-slate-900/90',
           size === 'lg' ? 'max-w-2xl' : size === 'md' ? 'max-w-lg' : 'max-w-sm',
         )}
       >

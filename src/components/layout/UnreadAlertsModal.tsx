@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
-import { Modal } from '@/components/ui/Modal';
 import { LoadingPanel } from '@/components/ui/Spinner';
+import { AlertLevelBadge } from '@/components/ui/StatusBadge';
 import { alertApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
+import { formatAge } from '@/lib/utils';
+import { popIn } from '@/lib/motion';
 import type { AlertLevel } from '@/types/api';
 
 interface UnreadAlertsModalProps {
+  /** Affiche au survol de la cloche. */
   open: boolean;
-  onClose: () => void;
 }
 
 const LEVELS: AlertLevel[] = ['CRITIQUE', 'IMPORTANT', 'MINEUR', 'INFORMATION'];
@@ -22,12 +25,18 @@ const LEVEL_STYLE: Record<AlertLevel, string> = {
 };
 
 /**
- * Fenetre ouverte par la cloche : juste le nombre d'alertes non lues par
- * niveau de gravite, sans detail ni action — un simple aperçu rapide.
- * Le detail de chaque alerte et les actions (marquer comme lu...) restent
- * sur la page Alertes.
+ * Apercu rapide, ancre sous la cloche, affiche au survol (pas au clic — le
+ * clic emmene directement sur la page Alertes). Juste le nombre d'alertes
+ * non lues par niveau de gravite puis la liste elle-meme, sans detail ni
+ * action : le detail de chaque alerte et les actions (marquer comme lu...)
+ * restent sur la page Alertes.
+ *
+ * Rendu en `absolute` ancre a son bouton declencheur, jamais en `fixed` :
+ * un ancetre avec `backdrop-filter` (le `<header>` flou de la Topbar)
+ * change le repere de positionnement des descendants `fixed`, ce qui
+ * cassait l'ancienne version en boite de dialogue centree (voir Modal.tsx).
  */
-export function UnreadAlertsModal({ open, onClose }: UnreadAlertsModalProps) {
+export function UnreadAlertsModal({ open }: UnreadAlertsModalProps) {
   const { t } = useTranslation();
 
   const list = useQuery({
@@ -40,27 +49,54 @@ export function UnreadAlertsModal({ open, onClose }: UnreadAlertsModalProps) {
   const countByLevel = (level: AlertLevel) => alerts.filter((a) => a.level === level).length;
 
   return (
-    <Modal open={open} onClose={onClose} size="sm" title={t('topbar.unreadTitle', { count: alerts.length })}>
-      {list.isLoading && <LoadingPanel />}
-      {list.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(list.error)}</p>}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          variants={popIn}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          style={{ transformOrigin: 'top right' }}
+          className="absolute right-0 top-full z-20 mt-2 w-80 rounded-lg border border-surface-border bg-white/90 p-3 shadow-panel backdrop-blur-lg dark:border-slate-700 dark:bg-slate-900/90"
+        >
+          <h3 className="mb-2 px-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {t('topbar.unreadTitle', { count: alerts.length })}
+          </h3>
 
-      {!list.isLoading && !list.isError && alerts.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-          <CheckCircle2 size={28} className="text-emerald-500" />
-          {t('topbar.unreadEmpty')}
-        </div>
-      )}
+          {list.isLoading && <LoadingPanel />}
+          {list.isError && <p className="px-1 text-sm text-red-600 dark:text-red-400">{errorMessage(list.error)}</p>}
 
-      {!list.isLoading && !list.isError && alerts.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {LEVELS.filter((level) => countByLevel(level) > 0).map((level) => (
-            <div key={level} className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium ${LEVEL_STYLE[level]}`}>
-              <span>{t(`status.alertLevel.${level}`)}</span>
-              <span className="tabular font-semibold">{countByLevel(level)}</span>
+          {!list.isLoading && !list.isError && alerts.length === 0 && (
+            <div className="flex flex-col items-center gap-2 px-1 py-4 text-center text-sm text-slate-500 dark:text-slate-400">
+              <CheckCircle2 size={24} className="text-emerald-500" />
+              {t('topbar.unreadEmpty')}
             </div>
-          ))}
-        </div>
+          )}
+
+          {!list.isLoading && !list.isError && alerts.length > 0 && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-1.5">
+                {LEVELS.filter((level) => countByLevel(level) > 0).map((level) => (
+                  <div key={level} className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium ${LEVEL_STYLE[level]}`}>
+                    <span>{t(`status.alertLevel.${level}`)}</span>
+                    <span className="tabular font-semibold">{countByLevel(level)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <ul className="max-h-64 space-y-1 overflow-y-auto">
+                {alerts.map((alert) => (
+                  <li key={alert.id} className="flex items-center gap-2 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs dark:border-slate-700">
+                    <AlertLevelBadge level={alert.level} />
+                    <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-300">{alert.title}</span>
+                    <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">{formatAge(alert.ageMinutes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </motion.div>
       )}
-    </Modal>
+    </AnimatePresence>
   );
 }
