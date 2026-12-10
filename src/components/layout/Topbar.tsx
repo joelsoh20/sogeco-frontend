@@ -94,7 +94,7 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
               </span>
             )}
           </button>
-          {canReadAlerts && <UnreadAlertsModal open={alertsOpen} />}
+          {canReadAlerts && <UnreadAlertsModal open={alertsOpen} onNavigate={() => setAlertsOpen(false)} />}
         </div>
 
         <div className="relative">

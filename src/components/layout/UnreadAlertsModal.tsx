@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
@@ -8,11 +9,14 @@ import { alertApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { formatAge } from '@/lib/utils';
 import { popIn } from '@/lib/motion';
-import type { AlertLevel } from '@/types/api';
+import { alertSourceRoute } from '@/lib/alertNavigation';
+import type { Alert, AlertLevel } from '@/types/api';
 
 interface UnreadAlertsModalProps {
   /** Affiche au survol de la cloche. */
   open: boolean;
+  /** Appele apres navigation vers la source d'une alerte, pour refermer l'apercu. */
+  onNavigate?: () => void;
 }
 
 const LEVELS: AlertLevel[] = ['CRITIQUE', 'IMPORTANT', 'MINEUR', 'INFORMATION'];
@@ -36,8 +40,17 @@ const LEVEL_STYLE: Record<AlertLevel, string> = {
  * change le repere de positionnement des descendants `fixed`, ce qui
  * cassait l'ancienne version en boite de dialogue centree (voir Modal.tsx).
  */
-export function UnreadAlertsModal({ open }: UnreadAlertsModalProps) {
+export function UnreadAlertsModal({ open, onNavigate }: UnreadAlertsModalProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const goToSource = (alert: Alert) => {
+    const route = alertSourceRoute(alert);
+    if (route) {
+      navigate(route);
+      onNavigate?.();
+    }
+  };
 
   const list = useQuery({
     queryKey: ['alerts', 'unread-list'],
@@ -85,13 +98,23 @@ export function UnreadAlertsModal({ open }: UnreadAlertsModalProps) {
               </div>
 
               <ul className="max-h-64 space-y-1 overflow-y-auto">
-                {alerts.map((alert) => (
-                  <li key={alert.id} className="flex items-center gap-2 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs dark:border-slate-700">
-                    <AlertLevelBadge level={alert.level} />
-                    <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-300">{alert.title}</span>
-                    <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">{formatAge(alert.ageMinutes)}</span>
-                  </li>
-                ))}
+                {alerts.map((alert) => {
+                  const clickable = alertSourceRoute(alert) !== null;
+                  return (
+                    <li key={alert.id}>
+                      <button
+                        type="button"
+                        disabled={!clickable}
+                        onClick={() => goToSource(alert)}
+                        className="flex w-full items-center gap-2 rounded-lg border border-surface-border px-2.5 py-1.5 text-left text-xs transition-colors dark:border-slate-700 enabled:hover:border-accent enabled:hover:bg-accent-soft/60 dark:enabled:hover:bg-accent/10 disabled:cursor-default"
+                      >
+                        <AlertLevelBadge level={alert.level} />
+                        <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-300">{alert.title}</span>
+                        <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">{formatAge(alert.ageMinutes)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
