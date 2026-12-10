@@ -200,6 +200,9 @@ export const alertApi = {
   /** Alertes ouvertes non consultees par l'utilisateur : compteur de la cloche. */
   unreadCount: () => api.get<{ count: number }>(`${V1}/alerts/unread-count`).then((r) => r.data.count),
 
+  /** Detail des alertes que compte la cloche (ouvertes, non consultees). */
+  unread: () => api.get<Alert[]>(`${V1}/alerts/unread`).then((r) => r.data),
+
   markRead: (id: number) => api.post(`${V1}/alerts/${id}/read`),
 
   markAllRead: () => api.post(`${V1}/alerts/read-all`),

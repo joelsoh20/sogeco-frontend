@@ -44,6 +44,8 @@
   },
 
   "topbar": {
+    "unreadTitle": "Unread alerts ({{count}})",
+    "unreadEmpty": "No unread alerts.",
     "logout": "Log out",
     "changePassword": "Change my password",
     "alerts": "Alerts"

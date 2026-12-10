@@ -16,7 +16,7 @@ interface ModalProps {
   children?: ReactNode;
   /** Zone d'actions en bas, alignee a droite : en general un `Button` ghost et un `Button` principal. */
   footer?: ReactNode;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 /**
@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 }
 
 /** Monte uniquement tant que la modale est ouverte : les effets de dialogue suivent son cycle de vie. */
-function ModalShell({ onClose, title, description, children, footer, size }: Omit<ModalProps, 'open' | 'size'> & { size: 'sm' | 'md' }) {
+function ModalShell({ onClose, title, description, children, footer, size }: Omit<ModalProps, 'open' | 'size'> & { size: 'sm' | 'md' | 'lg' }) {
   const { t } = useTranslation();
   const titleId = useId();
   const descId = useId();
@@ -66,7 +66,7 @@ function ModalShell({ onClose, title, description, children, footer, size }: Omi
         exit="exit"
         className={cn(
           'relative flex max-h-[90vh] w-full flex-col rounded-xl bg-white/90 shadow-panel backdrop-blur-xl backdrop-saturate-150 focus:outline-none dark:bg-slate-900/90',
-          size === 'md' ? 'max-w-lg' : 'max-w-sm',
+          size === 'lg' ? 'max-w-2xl' : size === 'md' ? 'max-w-lg' : 'max-w-sm',
         )}
       >
         <div className="flex items-start justify-between gap-3 px-6 pt-5">

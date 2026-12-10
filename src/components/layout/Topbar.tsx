@@ -8,6 +8,7 @@ import { useThemeStore } from '@/store/themeStore';
 import { authApi } from '@/api/endpoints';
 import { popIn } from '@/lib/motion';
 import { ChangeMyPasswordModal } from './ChangeMyPasswordModal';
+import { UnreadAlertsModal } from './UnreadAlertsModal';
 
 interface TopbarProps {
   title: string;
@@ -23,6 +24,8 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const canReadAlerts = useAuthStore((state) => state.hasPermission('ALERT_READ'));
 
   const handleLogout = async () => {
     try {
@@ -75,7 +78,7 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
         </button>
 
         <button
-          onClick={() => navigate('/alertes')}
+          onClick={() => (canReadAlerts ? setAlertsOpen(true) : navigate('/alertes'))}
           className="relative rounded-lg p-2.5 text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
           title={t('topbar.alerts')}
         >
@@ -139,6 +142,7 @@ export function Topbar({ title, subtitle, alertCount = 0, onMenuClick }: TopbarP
         </div>
       </div>
 
+      <UnreadAlertsModal open={alertsOpen} onClose={() => setAlertsOpen(false)} />
       <ChangeMyPasswordModal open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
     </header>
   );

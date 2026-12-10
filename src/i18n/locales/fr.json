@@ -44,6 +44,8 @@
   },
 
   "topbar": {
+    "unreadTitle": "Alertes non lues ({{count}})",
+    "unreadEmpty": "Aucune alerte non lue.",
     "logout": "Se déconnecter",
     "changePassword": "Modifier mon mot de passe",
     "alerts": "Alertes"
