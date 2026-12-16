@@ -187,6 +187,11 @@
   },
 
   "auth": {
+    "clerkLogin": "Se connecter avec Clerk",
+    "clerkBack": "Retour à la connexion classique",
+    "clerkConnecting": "Connexion en cours…",
+    "clerkNoToken": "Session Clerk introuvable, réessayez.",
+    "or": "ou",
     "loginTitle": "Connexion",
     "loginSubtitle": "Accédez à votre espace SOGECO Fleet Manager.",
     "modeEmail": "Adresse e-mail",
@@ -1230,6 +1235,9 @@
   },
 
   "agencyForm": {
+    "searchQuartier": "Rechercher un lieu dans la ville (quartier, marché, commerce…)",
+    "placeNotFound": "Lieu introuvable ? Le saisir à la main",
+    "backToSearch": "Revenir à la recherche",
     "title": "Nouveau site",
     "subtitle": "Ajouter un siège, une agence ou un dépôt",
     "mapHint": "Cliquez une ville (puis un quartier) sur la carte pour la sélectionner directement.",
@@ -1639,7 +1647,8 @@
     "emailHint": "Laissez vide pour vous connecter avec nom et prénom.",
     "emailHintEdit": "Laissez vide pour la connexion par nom et prénom (sans adresse réelle).",
     "phoneOptional": "Téléphone (optionnel)",
-    "managedCityOptional": "Ville gérée (optionnel)",
+    "managedCityOptional": "Ville gérée",
+    "cityRequired": "Choisissez la ville gérée par ce compte.",
     "allAdmin": "Toutes (administrateur)",
     "managedCityHint": "Restreint les camions, chauffeurs et missions visibles par ce compte à cette ville.",
     "createSubmit": "Créer l’utilisateur",

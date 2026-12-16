@@ -24,6 +24,9 @@ export const authApi = {
     api.post<AuthResponse>(`${V1}/auth/login`, { ...credentials, password, totpCode })
        .then((r) => r.data),
 
+  /** Echange le jeton de session Clerk contre les jetons de l'application (compte existant requis). */
+  clerk: (token: string) => api.post<AuthResponse>(`${V1}/auth/clerk`, { token }).then((r) => r.data),
+
   me: () => api.get<CurrentUser>(`${V1}/auth/me`).then((r) => r.data),
 
   logout: () => api.post(`${V1}/auth/logout`),

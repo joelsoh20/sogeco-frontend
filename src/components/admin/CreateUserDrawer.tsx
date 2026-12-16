@@ -46,7 +46,9 @@ export function CreateUserDrawer({ open, onClose }: CreateUserDrawerProps) {
   const cities = useQuery({ queryKey: ['admin', 'cities'], queryFn: adminApi.cities, enabled: open });
   const cityOptions = (cities.data ?? []).filter((c) => USER_CITY_NAMES.includes(c.name));
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormValues>();
+  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm<FormValues>();
+  // Seul l'administrateur voit toutes les villes : pour les autres roles, la ville est obligatoire.
+  const isAdmin = watch('roleCode') === 'ROLE_ADMIN';
 
   const createUser = useMutation({
     mutationFn: (payload: CreateUserRequest) => adminApi.createUser(payload),
@@ -186,12 +188,15 @@ export function CreateUserDrawer({ open, onClose }: CreateUserDrawerProps) {
 
         <div>
           <label className="label">{t('userForm.managedCityOptional')}</label>
-          <select className="input" {...register('cityId')}>
-            <option value="">{t('userForm.allAdmin')}</option>
+          <select className="input" {...register('cityId', {
+            validate: (value, form) => form.roleCode === 'ROLE_ADMIN' || value !== '' || t('userForm.cityRequired'),
+          })}>
+            <option value="">{isAdmin ? t('userForm.allAdmin') : t('common.selectPlaceholder')}</option>
             {cityOptions.map((city) => (
               <option key={city.id} value={city.id}>{city.name}</option>
             ))}
           </select>
+          {errors.cityId && <p className="mt-1 text-xs text-red-600">{errors.cityId.message}</p>}
           <p className="mt-1 text-xs text-slate-500">
             {t('userForm.managedCityHint')}
           </p>

@@ -9,6 +9,8 @@ import { errorMessage } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
 import { Spinner } from '@/components/ui/Spinner';
 import { EASE_OUT } from '@/lib/motion';
+import { clerkEnabled } from '@/lib/clerk';
+import { ClerkSignIn } from '@/components/auth/ClerkSignIn';
 
 interface LoginForm {
   email: string;
@@ -79,6 +81,8 @@ export function LoginPage() {
   // secours (bascule disponible juste en dessous).
   const [mode, setMode] = useState<LoginMode>('name');
   const [showPassword, setShowPassword] = useState(false);
+  // Connexion Clerk : disponible seulement si la cle publique Clerk est configuree.
+  const [useClerk, setUseClerk] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>();
 
@@ -168,124 +172,148 @@ export function LoginPage() {
             {t('auth.loginSubtitle')}
           </p>
 
-          <div className="mt-6 inline-flex rounded-lg border border-surface-border p-0.5 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => setMode('name')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                mode === 'name' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {t('auth.modeName')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('email')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                mode === 'email' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {t('auth.modeEmail')}
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-            {mode === 'email' ? (
-              <div>
-                <label htmlFor="email" className="label">{t('auth.emailLabel')}</label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder={t('auth.emailPlaceholder')}
-                  className="input"
-                  {...register('email', { required: t('auth.emailRequired') })}
-                />
-                {errors.email && (
-                  <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="firstName" className="label">{t('auth.firstNameLabel')}</label>
-                  <input
-                    id="firstName"
-                    autoComplete="given-name"
-                    className="input"
-                    {...register('firstName', { required: t('auth.firstNameRequired') })}
-                  />
-                  {errors.firstName && (
-                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.firstName.message}</p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="lastName" className="label">{t('auth.lastNameLabel')}</label>
-                  <input
-                    id="lastName"
-                    autoComplete="family-name"
-                    className="input"
-                    {...register('lastName', { required: t('auth.lastNameRequired') })}
-                  />
-                  {errors.lastName && (
-                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.lastName.message}</p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="password" className="label">{t('auth.passwordLabel')}</label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  className="input pr-10"
-                  {...register('password', { required: t('auth.passwordRequired') })}
-                />
+          {useClerk ? (
+            <>
+              <ClerkSignIn />
+              <button type="button" onClick={() => setUseClerk(false)}
+                className="mt-4 w-full text-center text-sm text-accent hover:underline">
+                {t('auth.clerkBack')}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="mt-6 inline-flex rounded-lg border border-surface-border p-0.5 dark:border-slate-700">
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  onClick={() => setMode('name')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    mode === 'name' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
+                  }`}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {t('auth.modeName')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode('email')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    mode === 'email' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {t('auth.modeEmail')}
                 </button>
               </div>
-              {errors.password && (
-                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>
+
+              <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+                {mode === 'email' ? (
+                  <div>
+                    <label htmlFor="email" className="label">{t('auth.emailLabel')}</label>
+                    <input
+                      id="email"
+                      type="email"
+                      autoComplete="username"
+                      placeholder={t('auth.emailPlaceholder')}
+                      className="input"
+                      {...register('email', { required: t('auth.emailRequired') })}
+                    />
+                    {errors.email && (
+                      <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="firstName" className="label">{t('auth.firstNameLabel')}</label>
+                      <input
+                        id="firstName"
+                        autoComplete="given-name"
+                        className="input"
+                        {...register('firstName', { required: t('auth.firstNameRequired') })}
+                      />
+                      {errors.firstName && (
+                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.firstName.message}</p>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="lastName" className="label">{t('auth.lastNameLabel')}</label>
+                      <input
+                        id="lastName"
+                        autoComplete="family-name"
+                        className="input"
+                        {...register('lastName', { required: t('auth.lastNameRequired') })}
+                      />
+                      {errors.lastName && (
+                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.lastName.message}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="password" className="label">{t('auth.passwordLabel')}</label>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      className="input pr-10"
+                      {...register('password', { required: t('auth.passwordRequired') })}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>
+                  )}
+                </div>
+
+                {needsTotp && (
+                  <div>
+                    <label htmlFor="totpCode" className="label">{t('auth.totpLabel')}</label>
+                    <input
+                      id="totpCode"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="123456"
+                      className="input tabular tracking-[0.3em]"
+                      {...register('totpCode')}
+                    />
+                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                      {t('auth.totpHint')}
+                    </p>
+                  </div>
+                )}
+
+                {error && (
+                  <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                    {error}
+                  </div>
+                )}
+
+                <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+                  {isSubmitting && <Spinner className="text-white" />}
+                  {t('auth.submit')}
+                </button>
+              </form>
+
+              {clerkEnabled && (
+                <div className="mt-6">
+                  <div className="relative my-4 text-center text-xs text-slate-400">
+                    <span className="relative z-10 bg-white px-3 dark:bg-slate-950">{t('auth.or')}</span>
+                    <span className="absolute inset-x-0 top-1/2 h-px bg-surface-border dark:bg-slate-800" />
+                  </div>
+                  <button type="button" onClick={() => setUseClerk(true)} className="btn-ghost w-full">
+                    {t('auth.clerkLogin')}
+                  </button>
+                </div>
               )}
-            </div>
-
-            {needsTotp && (
-              <div>
-                <label htmlFor="totpCode" className="label">{t('auth.totpLabel')}</label>
-                <input
-                  id="totpCode"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="123456"
-                  className="input tabular tracking-[0.3em]"
-                  {...register('totpCode')}
-                />
-                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  {t('auth.totpHint')}
-                </p>
-              </div>
-            )}
-
-            {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
-                {error}
-              </div>
-            )}
-
-            <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
-              {isSubmitting && <Spinner className="text-white" />}
-              {t('auth.submit')}
-            </button>
-          </form>
+            </>
+          )}
 
           <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
             {t('auth.forgotPassword')}

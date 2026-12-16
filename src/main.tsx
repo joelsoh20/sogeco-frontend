@@ -1,7 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
+import { ClerkProvider } from '@clerk/clerk-react';
 import App from './App';
+import { CLERK_PUBLISHABLE_KEY, clerkEnabled } from './lib/clerk';
 import { registerServiceWorker } from './lib/push';
 import './i18n/config';
 // Import explicite et en tete : ce module pose la classe "dark" sur
@@ -23,7 +25,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       Aucun composant n'a besoin de la verifier lui-meme.
     */}
     <MotionConfig reducedMotion="user">
-      <App />
+      {/* Clerk n'est monte que si sa cle publique est configuree : sinon l'application reste identique. */}
+      {clerkEnabled ? (
+        <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY!} afterSignOutUrl="/connexion">
+          <App />
+        </ClerkProvider>
+      ) : (
+        <App />
+      )}
     </MotionConfig>
   </React.StrictMode>,
 );

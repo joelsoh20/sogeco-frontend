@@ -190,6 +190,11 @@
   },
 
   "auth": {
+    "clerkLogin": "Sign in with Clerk",
+    "clerkBack": "Back to classic sign-in",
+    "clerkConnecting": "Signing in…",
+    "clerkNoToken": "Clerk session not found, please try again.",
+    "or": "or",
     "loginTitle": "Sign in",
     "loginSubtitle": "Access your SOGECO Fleet Manager workspace.",
     "modeEmail": "Email address",
@@ -1233,6 +1238,9 @@
   },
 
   "agencyForm": {
+    "searchQuartier": "Search a place in the city (neighborhood, market, shop…)",
+    "placeNotFound": "Place not found? Enter it manually",
+    "backToSearch": "Back to search",
     "title": "New site",
     "subtitle": "Add a headquarters, agency, or depot",
     "mapHint": "Click a city (then a neighborhood) on the map to select it directly.",
@@ -1642,7 +1650,8 @@
     "emailHint": "Leave blank to log in with first and last name.",
     "emailHintEdit": "Leave blank for login by first and last name (no real address).",
     "phoneOptional": "Phone (optional)",
-    "managedCityOptional": "Managed city (optional)",
+    "managedCityOptional": "Managed city",
+    "cityRequired": "Choose the city managed by this account.",
     "allAdmin": "All (administrator)",
     "managedCityHint": "Restricts the vehicles, drivers and missions visible to this account to this city.",
     "createSubmit": "Create user",

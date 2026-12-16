@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AuthResponse, CurrentUser } from '@/types/api';
+import { clerkSignOut } from '@/lib/clerk';
 
 /**
  * Etat d'authentification.
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState>()(
         // L'appareil ne doit plus recevoir les alertes de ce compte apres la deconnexion.
         const token = get().accessToken;
         import('@/lib/push').then((m) => m.unsubscribeDevice(token));
+        clerkSignOut();
         set({ accessToken: null, refreshToken: null, user: null });
       },
 
