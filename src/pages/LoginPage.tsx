@@ -3,18 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, Moon, Sun, User } from 'lucide-react';
 import { authApi } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
 import { Spinner } from '@/components/ui/Spinner';
 import { EASE_OUT } from '@/lib/motion';
 import { clerkEnabled } from '@/lib/clerk';
-import { ClerkSignIn } from '@/components/auth/ClerkSignIn';
+import { useThemeStore } from '@/store/themeStore';
+import { ClerkSocialLogin } from '@/components/auth/ClerkSocialLogin';
 
 interface LoginForm {
   email: string;
-  firstName: string;
   lastName: string;
   password: string;
   totpCode?: string;
@@ -24,6 +24,17 @@ type LoginMode = 'email' | 'name';
 
 const BRAND_LETTERS = 'SOGECO SARL'.split('');
 const SPLASH_HOLD_MS = 2400;
+
+// Champs "en creux" : relief doux, fond translucide, coins tres arrondis.
+const FIELD =
+  'h-14 w-full rounded-2xl border border-white/80 bg-white/60 pl-12 pr-4 text-base text-slate-800 md:h-11 md:pl-11 md:text-sm ' +
+  'shadow-[inset_0_2px_4px_rgba(30,60,140,0.10),0_6px_16px_rgba(30,60,140,0.07)] outline-none ' +
+  'transition placeholder:text-slate-400 focus:border-accent/60 focus:ring-2 focus:ring-accent/30 ' +
+  'dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-500 ' +
+  'dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]';
+const FIELD_ICON =
+  'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500';
+const ERROR_TEXT = 'mt-1.5 pl-2 text-xs text-red-600 dark:text-red-400';
 
 /**
  * Ecran d'accueil de marque, joue une fois avant le formulaire — le logo
@@ -81,8 +92,7 @@ export function LoginPage() {
   // secours (bascule disponible juste en dessous).
   const [mode, setMode] = useState<LoginMode>('name');
   const [showPassword, setShowPassword] = useState(false);
-  // Connexion Clerk : disponible seulement si la cle publique Clerk est configuree.
-  const [useClerk, setUseClerk] = useState(false);
+  const { theme, toggle: toggleTheme } = useThemeStore();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>();
 
@@ -91,7 +101,7 @@ export function LoginPage() {
     try {
       const credentials = mode === 'email'
         ? { email: values.email }
-        : { firstName: values.firstName, lastName: values.lastName };
+        : { lastName: values.lastName };
       const response = await authApi.login(credentials, values.password, values.totpCode);
       login(response);
       navigate('/');
@@ -116,210 +126,166 @@ export function LoginPage() {
       <AnimatePresence>
         {showIntro && <SplashScreen onDone={() => setShowIntro(false)} />}
       </AnimatePresence>
-      <div className="flex min-h-screen">
-      {/* Panneau d'identite : bleu nuit des maquettes — identique dans
-          les deux themes, cette couleur est deja tres sombre. */}
-      <div className="hidden flex-1 flex-col justify-between bg-navy-900 p-12 lg:flex">
-        <div className="flex items-center gap-4">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-lg">
-            <img src="/logo.jpeg" alt="SOGECO" className="h-full w-full object-contain" />
-          </div>
-          <div className="leading-tight">
-            <p className="text-2xl font-semibold tracking-wide text-white">SOGECO</p>
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Sarl</p>
-          </div>
-        </div>
 
-        <div className="max-w-md">
-          <h1 className="text-4xl font-bold leading-tight text-white">
-            {t('auth.heroTitle')}
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#EEF3FF] to-[#D9E4FA] px-5 py-8 md:px-6 md:py-5 dark:from-navy-900 dark:to-slate-950">
+        {/* Formes decoratives */}
+        <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[26px] border-accent/25 dark:border-accent/15" />
+        <div aria-hidden className="pointer-events-none absolute -right-16 top-1/3 h-40 w-40 rounded-full bg-gradient-to-br from-white/80 to-accent/25 shadow-[0_20px_40px_rgba(30,94,255,0.15)] dark:from-white/10 dark:to-accent/20" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-80 w-80 rounded-full border-[30px] border-accent/20 dark:border-accent/10" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-accent/20 to-white/60 dark:from-accent/15 dark:to-white/5" />
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={t('auth.toggleTheme')}
+          className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/70 text-navy-900 shadow-[0_8px_20px_rgba(30,60,140,0.15)] backdrop-blur transition hover:bg-white dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/20"
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
+        <div className="relative z-10 w-full max-w-sm">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl md:h-20 md:w-20 border border-white/80 bg-white/70 p-3.5 md:p-3 shadow-[0_18px_40px_rgba(30,60,140,0.18),inset_0_2px_6px_rgba(255,255,255,0.9)] backdrop-blur dark:border-white/10 dark:bg-white/10">
+            <img src="/logo.jpeg" alt="SOGECO" className="h-full w-full rounded-xl object-contain" />
+          </div>
+
+          <h1 className="mt-8 text-center text-3xl font-bold md:mt-4 md:text-2xl tracking-tight text-navy-900 dark:text-white">
+            {t('auth.welcomeBack')}
           </h1>
-          <p className="mt-4 text-lg text-slate-300">
-            {t('auth.heroSubtitle')}
-          </p>
-
-          <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-400">{t('auth.statVehicles')}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular text-white">11</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-400">{t('auth.statSites')}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular text-white">6</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-400">{t('auth.statCities')}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular text-white">3</dd>
-            </div>
-          </dl>
-        </div>
-
-        <p className="text-xs text-slate-500">{t('auth.footer')}</p>
-      </div>
-
-      {/* Formulaire */}
-      <div className="flex flex-1 items-center justify-center bg-white px-6 py-12 dark:bg-slate-950">
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-surface-border p-1.5 shadow-sm dark:border-slate-700">
-              <img src="/logo.jpeg" alt="SOGECO" className="h-full w-full object-contain" />
-            </div>
-            <p className="text-xl font-semibold text-slate-900 dark:text-slate-100">SOGECO Fleet Manager</p>
-          </div>
-
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">{t('auth.loginTitle')}</h2>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-center text-sm tracking-wide md:mt-1 text-slate-500 dark:text-slate-400">
             {t('auth.loginSubtitle')}
           </p>
 
-          {useClerk ? (
-            <>
-              <ClerkSignIn />
-              <button type="button" onClick={() => setUseClerk(false)}
-                className="mt-4 w-full text-center text-sm text-accent hover:underline">
-                {t('auth.clerkBack')}
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="mt-6 inline-flex rounded-lg border border-surface-border p-0.5 dark:border-slate-700">
-                <button
-                  type="button"
-                  onClick={() => setMode('name')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    mode === 'name' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {t('auth.modeName')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('email')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    mode === 'email' ? 'bg-accent-soft text-accent dark:bg-accent/15' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {t('auth.modeEmail')}
-                </button>
+          <>
+              <div className="mx-auto mt-7 flex w-fit md:mt-4 rounded-full bg-white/60 p-1 shadow-[inset_0_1px_3px_rgba(30,60,140,0.12)] dark:bg-white/5">
+                {(['name', 'email'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMode(m)}
+                    className={`rounded-full px-5 py-2 text-xs font-medium md:px-4 md:py-1.5 transition-all ${
+                      mode === m
+                        ? 'bg-white text-accent shadow-[0_4px_10px_rgba(30,60,140,0.15)] dark:bg-accent/20'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {t(m === 'name' ? 'auth.modeName' : 'auth.modeEmail')}
+                  </button>
+                ))}
               </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+              <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4 md:mt-4 md:space-y-3">
                 {mode === 'email' ? (
                   <div>
-                    <label htmlFor="email" className="label">{t('auth.emailLabel')}</label>
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="username"
-                      placeholder={t('auth.emailPlaceholder')}
-                      className="input"
-                      {...register('email', { required: t('auth.emailRequired') })}
-                    />
-                    {errors.email && (
-                      <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
-                    )}
+                    <div className="relative">
+                      <Mail size={18} className={FIELD_ICON} />
+                      <input
+                        id="email"
+                        type="email"
+                        autoComplete="username"
+                        aria-label={t('auth.emailLabel')}
+                        placeholder={t('auth.emailPlaceholder')}
+                        className={FIELD}
+                        {...register('email', { required: t('auth.emailRequired') })}
+                      />
+                    </div>
+                    {errors.email && <p className={ERROR_TEXT}>{errors.email.message}</p>}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="firstName" className="label">{t('auth.firstNameLabel')}</label>
-                      <input
-                        id="firstName"
-                        autoComplete="given-name"
-                        className="input"
-                        {...register('firstName', { required: t('auth.firstNameRequired') })}
-                      />
-                      {errors.firstName && (
-                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.firstName.message}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="lastName" className="label">{t('auth.lastNameLabel')}</label>
+                  <div>
+                    <div className="relative">
+                      <User size={18} className={FIELD_ICON} />
                       <input
                         id="lastName"
                         autoComplete="family-name"
-                        className="input"
+                        aria-label={t('auth.lastNameLabel')}
+                        placeholder={t('auth.lastNameLabel')}
+                        className={FIELD}
                         {...register('lastName', { required: t('auth.lastNameRequired') })}
                       />
-                      {errors.lastName && (
-                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.lastName.message}</p>
-                      )}
                     </div>
+                    {errors.lastName && <p className={ERROR_TEXT}>{errors.lastName.message}</p>}
                   </div>
                 )}
 
                 <div>
-                  <label htmlFor="password" className="label">{t('auth.passwordLabel')}</label>
                   <div className="relative">
+                    <Lock size={18} className={FIELD_ICON} />
                     <input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
-                      className="input pr-10"
+                      aria-label={t('auth.passwordLabel')}
+                      placeholder={t('auth.passwordLabel')}
+                      className={`${FIELD} pr-12`}
                       {...register('password', { required: t('auth.passwordRequired') })}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                      className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                      className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                     >
-                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
-                  {errors.password && (
-                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>
-                  )}
+                  {errors.password && <p className={ERROR_TEXT}>{errors.password.message}</p>}
                 </div>
 
                 {needsTotp && (
                   <div>
-                    <label htmlFor="totpCode" className="label">{t('auth.totpLabel')}</label>
-                    <input
-                      id="totpCode"
-                      inputMode="numeric"
-                      maxLength={6}
-                      placeholder="123456"
-                      className="input tabular tracking-[0.3em]"
-                      {...register('totpCode')}
-                    />
-                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                      {t('auth.totpHint')}
-                    </p>
+                    <div className="relative">
+                      <KeyRound size={18} className={FIELD_ICON} />
+                      <input
+                        id="totpCode"
+                        inputMode="numeric"
+                        maxLength={6}
+                        aria-label={t('auth.totpLabel')}
+                        placeholder="123456"
+                        className={`${FIELD} tabular tracking-[0.3em]`}
+                        {...register('totpCode')}
+                      />
+                    </div>
+                    <p className="mt-1.5 pl-2 text-xs text-slate-500 dark:text-slate-400">{t('auth.totpHint')}</p>
                   </div>
                 )}
 
                 {error && (
-                  <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                  <div className="rounded-2xl bg-red-50/90 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
                     {error}
                   </div>
                 )}
 
-                <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
-                  {isSubmitting && <Spinner className="text-white" />}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="relative flex h-14 w-full items-center justify-center rounded-full md:h-11 bg-gradient-to-b from-[#4B86FF] to-[#1E5EFF] text-base font-semibold text-white shadow-[0_12px_28px_rgba(30,94,255,0.45)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
+                >
+                  {isSubmitting && <Spinner className="mr-2 text-white" />}
                   {t('auth.submit')}
+                  {!isSubmitting && (
+                    <span className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+                      <ArrowRight size={18} />
+                    </span>
+                  )}
                 </button>
               </form>
 
               {clerkEnabled && (
-                <div className="mt-6">
-                  <div className="relative my-4 text-center text-xs text-slate-400">
-                    <span className="relative z-10 bg-white px-3 dark:bg-slate-950">{t('auth.or')}</span>
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-surface-border dark:bg-slate-800" />
+                <div className="mt-9 md:mt-5">
+                  <div className="mb-5 flex md:mb-3 items-center gap-3 text-[11px] font-medium uppercase tracking-[0.25em] text-slate-400">
+                    <span className="h-px flex-1 bg-slate-300/70 dark:bg-white/10" />
+                    {t('auth.orContinueWith')}
+                    <span className="h-px flex-1 bg-slate-300/70 dark:bg-white/10" />
                   </div>
-                  <button type="button" onClick={() => setUseClerk(true)} className="btn-ghost w-full">
-                    {t('auth.clerkLogin')}
-                  </button>
+                  <ClerkSocialLogin />
                 </div>
               )}
-            </>
-          )}
+          </>
 
-          <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-9 text-center text-xs text-slate-500 md:mt-5 dark:text-slate-400">
             {t('auth.forgotPassword')}
           </p>
         </div>
-      </div>
       </div>
     </>
   );

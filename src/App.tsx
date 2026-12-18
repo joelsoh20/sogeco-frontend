@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { AuthenticateWithRedirectCallback } from '@clerk/react';
+import { clerkEnabled } from '@/lib/clerk';
 import { LoginPage } from '@/pages/LoginPage';
 import { HomePage } from '@/pages/HomePage';
 import { DriverPortalPage } from '@/pages/DriverPortalPage';
@@ -34,6 +36,10 @@ export default function App() {
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
           <Route path="/connexion" element={<LoginPage />} />
+          {/* Retour des fournisseurs Google / Apple / Microsoft : Clerk finalise la session. */}
+          {clerkEnabled && (
+            <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
+          )}
 
           <Route
             element={

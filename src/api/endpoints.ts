@@ -17,7 +17,7 @@ import type {
 const V1 = '/api/v1';
 
 /** Deux facons de s'identifier : email, ou nom + prenom (non unique en base, l'ambiguite echoue cote serveur). */
-export type LoginCredentials = { email: string } | { firstName: string; lastName: string };
+export type LoginCredentials = { email: string } | { lastName: string };
 
 export const authApi = {
   login: (credentials: LoginCredentials, password: string, totpCode?: string) =>

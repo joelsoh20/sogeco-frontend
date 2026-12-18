@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
-import { ClerkProvider } from '@clerk/clerk-react';
+import { ClerkProvider } from '@clerk/react';
 import App from './App';
 import { CLERK_PUBLISHABLE_KEY, clerkEnabled } from './lib/clerk';
 import { registerServiceWorker } from './lib/push';
